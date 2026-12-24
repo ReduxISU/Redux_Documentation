@@ -151,7 +151,7 @@ Two rules for the output:
 
 - It must be a valid instance string for the TO problem. A test feeds it back into the TO problem's constructor (section 5).
 - It must be safe to call `reduce()` a second time on the same object. A test does exactly that.
-- It must finish within the time limit (10 seconds by default). A `reduce()` that runs past it makes the reduce endpoints answer [`time_limit`](../../reference/errors.md#time_limit).
+- It must finish within the time limit (30 seconds by default). A `reduce()` that runs past it makes the reduce endpoints answer [`time_limit`](../../reference/errors.md#time_limit).
 
 ### Step 4. Write `mapSolutions`
 

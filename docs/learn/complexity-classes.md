@@ -144,9 +144,10 @@ call [`/Navigation/Batch/allInfo`](../reference/api.md#discovery) and read each 
   class, with a tag on each showing its class. Its filter menu narrows the list by class.
 - The ⓘ button on a **solver** shows its growth rate (for example `2^n * n^2 * m` for Clique's
   brute-force solver) and a bucket such as Polynomial or Exponential.
-- Try a brute-force solver on a bigger and bigger instance. Every request stops after 10 seconds,
-  and an exponential solver reaches that limit quickly. See
-  [`time_limit`](../reference/errors.md#time_limit).
+- Try a brute-force solver on a bigger and bigger instance. A solve stops after 30 seconds,
+  and an exponential solver reaches that limit quickly. When a solver's growth rate shows it can't
+  finish in time, Redux refuses to start it. See [`time_limit`](../reference/errors.md#time_limit)
+  and [`too_large`](../reference/errors.md#too_large).
 
 ## Further reading
 

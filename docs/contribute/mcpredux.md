@@ -128,14 +128,6 @@ mcpredux's `rbs.toml` uses the `uv` engine. Its check:
 It also runs once a week on its own, so a newly reported vulnerability in a dependency shows up
 even when nothing has changed. [The build system (rbs)](rbs.md) explains each step.
 
-!!! note "Dependency updates waiting, as of 2026-11-07"
-
-    The weekly audit currently finds known vulnerabilities in some dependencies, so the check on
-    `main` is red and no new image is published. The open dependency-update pull requests each
-    bump one package, so each still fails the audit on the others. One pull request that updates
-    every flagged package, and so turns the check green, is a good first contribution. Run
-    `rbs audit` to see which packages it flags.
-
 ## Add a tool
 
 Every tool is an `async` function in `server.py` with the `@mcp.tool()` decorator. It calls one API

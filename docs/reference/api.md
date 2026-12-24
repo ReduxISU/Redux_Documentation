@@ -21,6 +21,9 @@ call interactively, use [Swagger][redux-swagger]. For what an error response mea
     can run an older build, so a route added recently may not be there yet. To see exactly what the
     live API offers, open [Swagger][redux-swagger].
 
+    On 2026-12-23 the route list, the time limits, the first-call examples, the generators, and the
+    problem counts were checked again, against `Redux@d5c53c3e`.
+
 ## Base URLs
 
 | Where | Base URL |
@@ -38,9 +41,12 @@ Swagger is at `<base>/swagger/index.html` on both.
 - **A `POST` body is a JSON string.** Send the instance wrapped in double quotes, with
   `Content-Type: application/json`. The one exception is `verify`, which takes an object.
 - **Answers are JSON strings too.** A solve returns `"(x1:True,x2:False,x3:False)"`, quotes included.
-- **Compute routes share limits.** Every route marked *compute* below stops at a time limit (10
-  seconds by default) and counts against a cap on jobs running at once. See
-  [`time_limit`](errors.md#time_limit) and [`server_busy`](errors.md#server_busy).
+- **Compute routes share limits.** Every route marked *compute* below stops at a time limit (30
+  seconds by default, and 10 for `visualize`), has a memory limit, and counts against a cap on jobs
+  running at once. `solve` also refuses a job that is far too big to finish. See
+  [Limits](errors.md#limits).
+- **A request body can hold 1 MiB.** A larger one answers
+  [`request_too_large`](errors.md#request_too_large).
 
 To find the names you can use, ask the API: the [discovery routes](#discovery) list every
 problem, solver, verifier, visualization, and reduction.
@@ -58,7 +64,7 @@ These examples use the live site. Swap in `http://localhost:27000` to use your o
     ```
 
     ```json
-    "(x1:True,x2:False,x3:False)"
+    "(x1:True,x2:True,x3:True)"
     ```
 
 === "Verify"
@@ -143,6 +149,8 @@ no computation.
 | `GET NPC_NavGraph/availableReductions` | `chosenProblem` | Every problem reachable from this one through reductions. |
 | `GET NPC_NavGraph/reductionPath` | `reducingFrom`, `reducingTo` | The shortest chain by number of steps, as a list of steps, each a list of reduction class names. |
 | `GET ComplexityClasses`, `ProblemTypes`, `ProblemVariants`, `ReductionTypes`, `ReductionCosts`, `SolverTypes`, `SolverComplexityBuckets`, `VisualizationTypes` | none | The allowed values of each tag. |
+| `GET GadgetKinds` | none | The kinds of reduction gadget, each with its `name`, `label`, `description`, and `group`. |
+| `GET TagVocabulary` | none | Every tag's allowed values, with the `label`, `description`, and `group` to show for each. The website and other clients can use it instead of keeping their own copy. |
 | `GET ContributorProfile/names`, `/directory`, `/all`, `/{name}` | none | The people who built Redux, as shown on the website's About page. |
 
 ## Generators and templates
@@ -168,7 +176,8 @@ no computation.
 
 ## Quirks to know
 
-These are how the API behaves today, as of `408f18b`:
+These are how the API behaves today. They were found in `408f18b`, and the first two were still true
+in `d5c53c3e`:
 
 - An unknown name in `verify?verifier=` or `problemInstance?problem=` returns **HTTP 500**, not
   a 400 with an error code. Unknown names in the other routes return a 400.
@@ -179,7 +188,7 @@ These are how the API behaves today, as of `408f18b`:
 - `Batch/allSolvers`, `allVerifiers`, `allVisualizations`, and `allVisualizationTypes` include
   an `IProblem` key, with the placeholders `DummySolver`, `DummyVerifier`, and
   `DummyVisualization`. `allVisualizations` leaves out problems that have no visualization
-  (10 of 51 as of `408f18b`).
+  (15 of 62 as of `d5c53c3e`).
 - A missing required query parameter, or a body that isn't a JSON string, gets ASP.NET's standard
   validation response instead of a Redux error. See
   [Responses that aren't Redux errors](errors.md#responses-that-arent-redux-errors).

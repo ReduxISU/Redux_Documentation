@@ -41,12 +41,6 @@ and reads **Incorrect Format**, with an example to try underneath.
 For every other problem, the box doesn't warn you. Instead, **Solve** shows the reason the
 instance couldn't be read, such as *Braces not matched*, in place of an answer.
 
-!!! warning "On the live site, today"
-
-    The live site doesn't show that reason yet. **Solve** shows an empty answer instead. If that
-    happens, compare your instance with the examples below, or with the problem's example
-    instance, character by character.
-
 ## The building blocks
 
 Instances are built from a few pieces, nested inside each other:

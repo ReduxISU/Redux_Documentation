@@ -3,11 +3,13 @@ description: The workflow every Redux repository shares, from picking an issue t
 sources:
   - Redux:.devcontainer/**
   - Redux_GUI:.devcontainer/**
+  - Redux_Frontend:.devcontainer/**
   - quantumsolver:.devcontainer/**
   - SPADE:.devcontainer/**
   - mcpredux:.devcontainer/**
   - Redux:.github/workflows/rbs.yml
   - Redux_GUI:.github/workflows/rbs.yml
+  - Redux_Frontend:.github/workflows/rbs.yml
   - quantumsolver:.github/workflows/rbs.yml
   - SPADE:.github/workflows/rbs.yml
   - mcpredux:.github/workflows/rbs.yml
@@ -35,13 +37,14 @@ in each project.
 | --- | --- | --- | --- | --- |
 | [Redux](redux/index.md) | The API, C# on .NET 10 | `CSharpAPI` | yes | required |
 | [Redux_GUI](redux-gui.md) | The website, Next.js | `ReduxAPI_GUI` | yes | required |
+| [Redux_Frontend](redux-frontend.md) | The new website, in development, Next.js | `main` | yes | runs, but only reports |
 | [quantumsolver](quantumsolver.md) | The quantum service, Python | `main` | yes | required |
 | [SPADE](spade.md) | The instance-parsing library, C# | `main` | yes | runs, but only reports |
 | [mcpredux](mcpredux.md) | The MCP server, Python | `main` | yes | required |
 | [Redux_VR](redux-vr.md) | The VR prototype, TypeScript | `main` | not yet | none yet |
 | [Redux_Documentation](redux-documentation.md) | This site | `main` | yes | builds the site |
 
-Each repository has exactly one long-lived branch, its **default branch**. Every pull request goes
+Each repository has one long-lived branch, its **default branch**. Every pull request goes
 into it. There is no `develop` branch.
 
 ## The loop

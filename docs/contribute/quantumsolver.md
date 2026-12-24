@@ -18,7 +18,7 @@ sources:
 # quantumsolver
 
 [quantumsolver][repo-quantum] runs the quantum algorithms in Redux: Deutsch, Deutsch–Jozsa,
-Bernstein–Vazirani, Grover's search, and Shor's factoring. It is a small Python web service
+Bernstein–Vazirani, Grover's search, Shor's factoring, and QAOA for Max Cut. It is a small Python web service
 built with Flask and [Qiskit](https://www.ibm.com/quantum/qiskit). Redux calls it whenever someone
 picks a quantum solver. Everything else in Redux works without it.
 
@@ -26,14 +26,14 @@ picks a quantum solver. Everything else in Redux works without it.
 - **Port:** 27100
 - **Published image:** `ghcr.io/reduxisu/quantumsolver`
 - **Check:** `build-test / ci`, required
-- **Python:** 3.13, and the tests also run on 3.12
+- **Python:** 3.14, and the tests also run on 3.12 and 3.13
 
 The steps every repository shares are in [How to contribute](index.md). This page covers what's
 particular to quantumsolver.
 
 ## Open the devcontainer
 
-The devcontainer has Python 3.13, [uv](https://docs.astral.sh/uv/), rbs, and access to Docker. It
+The devcontainer has Python 3.14, [uv](https://docs.astral.sh/uv/), rbs, and access to Docker. It
 publishes port 27100. It keeps `.venv` in its own volume, so it never mixes with one on your
 computer. When it's created, it runs `uv sync --all-groups` for you. Open it as described in
 [Open the devcontainer](index.md#open-the-devcontainer).
@@ -85,6 +85,7 @@ Every solver endpoint takes a `POST` with a JSON body.
 | `/bernstein-vazirani-quantum` | Bernstein–Vazirani | `{"nbits": 3, "f": [...]}`, or the bare list | `BernsteinVaziraniQuantumSolver` |
 | `/sat-quantum` | Grover's search | <code>{"boolexpr": "(x1 &#124; !x2) &amp; (x2 &#124; x3)"}</code> | `SATGroverSolver`, `UnstructuredGroverSolver` |
 | `/prime-factorization-quantum` | Shor's | `{"N": 15}` or the bare `15`, with N under 512 | `ShorsQuantumSolver` |
+| `/maxcut-quantum` | QAOA for Max Cut | `{"nodes": ["1", "2"], "edges": [["1", "2", 5]]}`, with at most 16 nodes. An edge's weight is 1 when left out. `seed` is optional. | `MaxCutQAOASolver` |
 | `/health` (`GET`) | | | the readiness check |
 
 Redux sends the short forms: a bare list of booleans for the three oracle problems, and a bare
@@ -92,20 +93,23 @@ number for Shor's.
 
 Each answer is a JSON object with an `answer` field, and usually the circuit in `qasm`. Bad input
 gets HTTP 200 too, with the reason in `answer`, for example
-`{"answer": "Input too large (limit < 10 bits)"}`. A solver gets **25 seconds**, in its own
-process. After that the answer is `{"answer": "timeout"}`, with no circuit.
+`{"answer": "Input too large (limit < 10 bits)"}`. A solver gets **30 seconds**, in its own
+process. After that the answer is `{"answer": "timeout"}`, with no circuit. Under gunicorn, a solve
+also stops when the caller closes the connection.
+
+`/maxcut-quantum` reports bad input in an `error` field instead of `answer`.
 
 ## Test it
 
 ```bash
 uv run pytest -v                    # the unit tests, in tests/
-uv run --python 3.12 pytest -v      # the same, on the other supported Python
+uv run --python 3.12 pytest -v      # the same, on another supported Python
 uv run ruff check .                 # lint
 uv run black --check .              # formatting; uv run black . fixes it
 ```
 
 `uv run --python 3.12` rebuilds `.venv` for 3.12, and your next plain `uv run` rebuilds it for
-3.13. Each switch takes a few seconds.
+3.14. Each switch takes a few seconds.
 
 The **integration tests** in `integration/` call a running service over HTTP. They read its
 address from `RBS_BASE_URL`. To run them against the service you started:
@@ -132,7 +136,7 @@ quantumsolver's `rbs.toml` uses the `uv` engine. Its check:
 
 - **audits** the locked dependencies for known vulnerabilities;
 - **checks formatting** with black and **lints** with ruff;
-- runs the **unit tests on Python 3.12 and 3.13**, and requires **85%** coverage on each;
+- runs the **unit tests on Python 3.12, 3.13, and 3.14**, and requires **85%** coverage on each;
 - **builds the image**, starts it, and runs the **integration tests** against it;
 - on a merge to `main`, **publishes** the image.
 

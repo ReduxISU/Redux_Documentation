@@ -17,7 +17,8 @@ sources:
 
 [Redux_GUI][repo-gui] is the website at [redux.isu.edu][redux-site]. It is a Next.js and React
 app that draws problems with D3. It holds no problems of its own: every list, answer, and picture
-comes from the [Redux API](redux/index.md).
+comes from the [Redux API](redux/index.md). [Redux_Frontend](redux-frontend.md), now in
+development, is planned to replace it.
 
 - **Default branch:** `ReduxAPI_GUI`
 - **Port:** 3000

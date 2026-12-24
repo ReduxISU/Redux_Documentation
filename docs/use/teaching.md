@@ -31,8 +31,10 @@ https://redux.isu.edu/?problem=VERTEXCOVER
 https://redux.isu.edu/?problem=SUBSETSUM
 ```
 
-Only the problem carries over in a link, not an instance. To hand out a specific instance, put
-the text in the assignment and have students paste it into the **Problem Instance** box.
+These links carry only the problem. To hand out a specific instance, put the text in the assignment
+and have students paste it into the **Problem Instance** box. The website's
+[share button](workbench.md#share) will be able to link to an instance too, once the live site is
+updated.
 
 ## Ideas for class
 
@@ -52,11 +54,11 @@ Each idea points to the page that explains the concept behind it.
 2. Open each solver's ⓘ box to read its growth rate. Discuss what an exponential term means as
    instances grow.
 
-!!! warning "Keep live-site instances small for now"
+!!! tip "A whole class shares one server"
 
-    Until the live site gets its time limit, a very large instance can occupy the server for a
-    long time. See [Limits and known issues](limits.md#a-request-takes-too-long). For growth
-    experiments, ask the Redux team for a local copy, or keep instances near the example size.
+    Each solve stops after 30 seconds, but only a limited number run at once, so a class running
+    large instances together can find the server busy. See
+    [Limits and known issues](limits.md). For growth experiments, increase the size in small steps.
 
 **Trace a reduction** ([Reductions](../learn/reductions.md))
 

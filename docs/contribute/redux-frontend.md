@@ -1,5 +1,5 @@
 ---
-description: How to run and test Redux_Frontend, the new Redux website in development, and how it differs from Redux_GUI.
+description: How to run and test Redux_Frontend, the website planned to replace Redux_GUI.
 sources:
   - Redux_Frontend:README.md
   - Redux_Frontend:CONTRIBUTING.md
@@ -12,14 +12,14 @@ sources:
 
 # Redux_Frontend
 
-[Redux_Frontend][repo-frontend] is a second website for Redux, in development. It is built around
+[Redux_Frontend][repo-frontend] is the new website for Redux, in development. It is planned to
+replace [Redux_GUI](redux-gui.md), which runs [redux.isu.edu][redux-site] today. It is built around
 browsing: a searchable catalog of problems with filters, a page for each problem, and a graph of the
-reductions between them. It is independent of [Redux_GUI](redux-gui.md), which runs
-[redux.isu.edu][redux-site] today. Both call the same Redux API.
+reductions between them. Both websites call the same Redux API.
 
 - **Default branch:** `main`
 - **Port:** 3000, the same as Redux_GUI, so run one at a time
-- **Check:** `build-test / ci`, which **reports only** for now
+- **Check:** `build-test / ci`, which **reports only** for now and is planned to become required
 - **Node:** 24 or newer
 - **License:** BSD 3-Clause
 
@@ -83,12 +83,14 @@ Redux_Frontend's `rbs.toml` uses the `npm` engine. It audits, checks formatting,
 tests, builds the image, and runs the browser tests against it with a Redux API beside it.
 
 It runs rbs with `soft: true`, so the check reports problems without failing. Read the report on your
-pull request even when the check is green. No image is published yet.
+pull request even when the check is green. The plan is for problems to block a merge. No image is
+published yet.
 
 ## Branches
 
-Branch from `main`, and open your pull request into `main`. The repository's `CONTRIBUTING.md` also
-describes a `production` branch for deployed code. As of 2026-12-23, that branch doesn't exist yet.
+Branch from `main`, and open your pull request into `main`. A `production` branch will hold the
+deployed code once the site is officially deployed. It doesn't exist yet, and it won't take pull
+requests: the project owner will move finished work to it from `main`.
 
 ## Where labels come from
 

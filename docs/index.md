@@ -72,7 +72,7 @@ Redux is several projects that work together. Each one is a repository in the
 | --- | --- |
 | [Redux][repo-redux] | The API. It holds every problem, solver, verifier, reduction, and visualization. C# on ASP.NET Core. |
 | [Redux_GUI][repo-gui] | The website at [redux.isu.edu][redux-site]. Next.js and React. |
-| [Redux_Frontend][repo-frontend] | A new website for Redux, in development, built around browsing the problem catalog. Next.js and React. |
+| [Redux_Frontend][repo-frontend] | The new website for Redux, in development and planned to replace Redux_GUI. Next.js and React. |
 | [quantumsolver][repo-quantum] | Runs the quantum algorithms, such as Grover's search and Shor's factoring, for Redux. Python and Qiskit. |
 | [SPADE][repo-spade] | The library Redux uses to read problem instances such as `(({a,b,c},{{a,b},{b,c}}),2)`. C#. |
 | [mcpredux][repo-mcp] | Lets AI assistants use Redux through the Model Context Protocol. Python. |

@@ -134,7 +134,7 @@ website offers the chain of reductions that gets there. For 3SAT to Vertex Cover
 
 ## The reductions in Redux
 
-As of 2026-11-07, Redux has 19 reductions connecting 20 problems. A thick arrow means the
+As of 2026-12-23, Redux has 27 reductions connecting 26 problems. A thick arrow means the
 reduction records its gadgets.
 
 ```mermaid
@@ -144,6 +144,11 @@ flowchart TD
   SAT3 --> DM3["3-Dimensional Matching"]
   SAT3 --> GRAPHCOLORING["Graph Coloring"]
   SAT3 --> ILP["0-1 Integer Linear Programming"]
+  SAT3 --> KERNEL["Kernel"]
+  SAT3 --> CIRCUITSAT["CircuitSAT"]
+  SAT --> CIRCUITSAT
+  CIRCUITSAT --> SAT
+  SAT --> AKARI["Akari (Light Up Puzzle)"]
   INDEPENDENTSET["Independent Set"] ==> CLIQUE
   CLIQUE ==> VERTEXCOVER["Vertex Cover"]
   VERTEXCOVER ==> ARCSET["Feedback Arc Set"]
@@ -154,10 +159,13 @@ flowchart TD
   GRAPHCOLORING --> SAT
   HITTINGSET["Exact Hitting Set"] --> EXACTCOVER
   EXACTCOVER --> SUBSETSUM["Subset Sum"]
+  EXACTCOVER --> CHANGEMAKING["Change-Making"]
   SUBSETSUM --> KNAPSACK["Knapsack (Binary)"]
   SUBSETSUM --> PARTITION["Partition"]
   PARTITION --> WEIGHTEDCUT["Weighted Cut"]
   DIRECTEDHAMILTONIAN["Directed Hamiltonian Cycle"] --> HAMILTONIAN["Hamiltonian Cycle"]
+  HAMILTONIAN --> PDTSP["Pickup and Delivery Traveling Salesperson"]
+  HAMILTONIAN --> LONGESTPATH["Unrestricted Longest Path"]
 ```
 
 *The same reductions as a table:*
@@ -165,10 +173,15 @@ flowchart TD
 | From | To | Reduction | Gadgets | Maps back |
 | --- | --- | --- | :---: | :---: |
 | SAT | 3SAT | Karp's 3SAT Reduction | ✓ | |
+| SAT | CircuitSAT | SAT Circuit Embedding Reduction | | |
+| SAT | Akari (Light Up Puzzle) | Akari Wire Reduction | | ✓ |
+| CircuitSAT | SAT | CLRS Circuit-to-SAT Reduction | | |
 | 3SAT | Clique | Sipser's Clique Reduction | ✓ | ✓ |
 | 3SAT | 3-Dimensional Matching | Garey-Johnson Reduction | | |
 | 3SAT | Graph Coloring | Karp's Graph Coloring Reduction | | |
 | 3SAT | 0-1 Integer Linear Programming | Karp's 0-1 Integer Linear Programming Reduction | | |
+| 3SAT | Kernel | Chvatal's Kernel Reduction | | |
+| 3SAT | CircuitSAT | SAT3 Circuit Embedding Reduction | | |
 | Independent Set | Clique | Clique Reduction | ✓ | ✓ |
 | Clique | Vertex Cover | Sipser's Vertex Cover Reduction | ✓ | ✓ |
 | Vertex Cover | Feedback Arc Set | Lawler-Karp Arc Set Reduction | ✓ | |
@@ -179,10 +192,13 @@ flowchart TD
 | Graph Coloring | SAT | Karp's SAT Reduction | | |
 | Exact Hitting Set | Exact Cover | Exact Cover Reduction | | |
 | Exact Cover | Subset Sum | Karp's Subset Sum Reduction | | |
+| Exact Cover | Change-Making | Kozen-Zaks Change-Making Reduction | | ✓ |
 | Subset Sum | Knapsack (Binary) | Feng's Knapsack Reduction | | |
 | Subset Sum | Partition | Partition Reduction | | |
 | Partition | Weighted Cut | Weighted Cut Reduction | | |
 | Directed Hamiltonian Cycle | Hamiltonian Cycle | Karp's Hamiltonian Reduction | | |
+| Hamiltonian Cycle | Pickup and Delivery Traveling Salesperson | Hamiltonian Vertex Splitting Reduction | | |
+| Hamiltonian Cycle | Unrestricted Longest Path | Hamiltonian Cycle Vertex Split | | |
 
 For the current list, use the website's **Browse** page and its **Reachable from** filter, or
 call [`/Navigation/Reductions`](../reference/api.md#discovery).

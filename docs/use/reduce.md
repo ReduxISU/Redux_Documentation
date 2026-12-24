@@ -20,8 +20,8 @@ see [Reductions](../learn/reductions.md).
 
 ## Steps
 
-1. In the **Reduce** row, open **Select Problem To Reduce To**. The problems Redux can reach from
-   yours are listed first. The rest are dimmed, because there is no chain of reductions to them.
+1. In the **Reduce** row, open **Select Problem To Reduce To**. It lists only the problems
+   Redux can reach from yours, directly or through a chain of reductions.
 2. Choose a target. **Select Reduction** fills in the way to get there. That is one reduction,
    or a chain of reductions joined with ` - `. For 3SAT to Vertex Cover it is *Sipser's Clique
    Reduction - Sipser's Vertex Cover Reduction*, which goes through Clique.
@@ -47,8 +47,8 @@ The **Browse** page shows every problem as a card, with filters down the side.
    problem reachable through a chain.
 4. Select a card's title to open that problem on the home page.
 
-From 3SAT, as of 2026-11-07, one reduction reaches 4 problems and any number of reductions
-reaches 15.
+From 3SAT, as of 2026-12-23, one reduction reaches 6 problems and any number of reductions
+reaches 19.
 
 The other filters narrow the cards by complexity class, problem type, decision or optimization,
 solver type, solver complexity, and visualization type. **Clear Filters** removes them all.
@@ -57,7 +57,7 @@ solver type, solver complexity, and visualization type. **Clear Filters** remove
 
 | You see | Why | What to do |
 | --- | --- | --- |
-| **Select Reduction** stays empty | You chose a dimmed target, so there's no reduction path to it | Choose a target from the top of the list, or check **Browse → Reachable from** |
+| The target dropdown is disabled and reads *No reductions from this problem yet.* | Redux has no reduction that starts from this problem | Choose another problem in the **Problem** row, or check **Browse → Reachable from** |
 | The problem you want to reduce *from* isn't offered | The **Reduce** row lists targets only | Change the problem in the **Problem** row instead |
 | The reduced instance is huge | Reductions often make much bigger instances, which is normal | Use a smaller original instance |
 

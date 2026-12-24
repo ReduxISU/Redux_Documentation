@@ -137,17 +137,21 @@ engine.
 
 | Step | `uv` (Python) | `npm` (JavaScript) | `dotnet` (C#) |
 | --- | --- | --- | --- |
-| `audit` | `pip-audit` on the locked dependencies | `npm audit --omit=dev` | `dotnet list package --vulnerable`. Any finding fails. |
+| `audit` | `pip-audit` on the locked dependencies | `npm audit --omit=dev` | `dotnet list package --vulnerable`. See the note below. |
 | `format-check` | `black --check` | `biome check` | `dotnet format --verify-no-changes` |
 | `lint` | `ruff check` | `eslint` | `dotnet build -c Release`. In Redux, warnings count as errors. |
 | `typecheck` | skipped | `tsc --noEmit`, skipped with no `tsconfig.json` | skipped, because the build already checks types |
 | `unit-test` | `pytest`, once per Python version listed | `npm test`, skipped with no `test` script | `dotnet test` with coverage |
 | coverage minimum | enforced when `package` is set | not enforced | enforced when the tests collect coverage |
 
+On a pull request, `audit` checks the target branch too, and fails only on vulnerabilities the pull
+request adds. On a push to the default branch, or when you run it yourself, any known vulnerability
+fails.
+
 | Engine | Used by |
 | --- | --- |
 | `uv` | quantumsolver, mcpredux, and rbs itself |
-| `npm` | Redux_GUI |
+| `npm` | Redux_GUI, Redux_Frontend |
 | `dotnet` | Redux, SPADE |
 
 ## Build and test the image
@@ -294,7 +298,7 @@ several minutes.
 
 Only a fixed list of GitHub variables reaches rbs inside the container. A new secret needs a change
 to the shared workflow. A project can pass `soft: true` to report without failing, which SPADE
-does for now, or `dry-run: true` to rehearse publishing.
+and Redux_Frontend do for now, or `dry-run: true` to rehearse publishing.
 
 ## When the check is red
 
@@ -302,7 +306,7 @@ Find the ❌ row in the report, open its details, and then run that step on your
 
 | Step | Usual cause | What to do |
 | --- | --- | --- |
-| `audit` | A dependency has a known vulnerability | Update the package the details name, then commit the updated lock file. |
+| `audit` | Your change adds a dependency with a known vulnerability, or the default branch has one | Update the package the details name, then commit the updated lock file. |
 | `format-check` | Some code isn't formatted the project's way | Run the formatter: `uv run black .` (Python), `npm run format` (website), `dotnet format <solution>` (.NET). |
 | `lint` | The linter found a problem | Python: `uv run ruff check --fix .` and fix the rest by hand. Website: `npm run lint:fix`. .NET: fix the compiler warning, since warnings count as errors. |
 | `unit-test` | A test fails, or coverage is under the minimum | Run the tests locally. For coverage, add tests for the code you changed. |

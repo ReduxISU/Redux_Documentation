@@ -47,6 +47,7 @@ nav = [
         "contribute/redux/adding-a-visualization.md",
       ] },
       "contribute/redux-gui.md",
+      "contribute/redux-frontend.md",
       "contribute/quantumsolver.md",
       "contribute/spade.md",
       "contribute/mcpredux.md",

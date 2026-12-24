@@ -80,7 +80,7 @@ dotnet test SPADE.slnx -c Release
 dotnet format SPADE.slnx
 ```
 
-The tests are in `tests/SPADE.Tests/`, and use xUnit. There are 34 as of 2026-11-07.
+The tests are in `tests/SPADE.Tests/`, and use xUnit. There are 682 as of 2026-12-23.
 
 ## Change the grammar
 
@@ -106,16 +106,15 @@ Commit the regenerated files together with your change to `coll.g4`.
 ## What the check runs
 
 SPADE's `rbs.toml` uses the `dotnet` engine on `SPADE.slnx`. It audits, checks formatting, builds,
-and runs the tests with a **70%** coverage minimum. There is no image to build or publish.
+and runs the tests with an **80%** coverage minimum. There is no image to build or publish.
 
 !!! warning "The check doesn't fail yet"
 
-    SPADE runs rbs with `soft: true`, so the check reports problems without failing. Its coverage
-    is about 14% as of 2026-11-07, well below the 70% minimum. Read the report on your pull request
-    even when the check is green, and add tests for the code you change.
+    SPADE runs rbs with `soft: true`, so the check reports problems without failing. Read the report
+    on your pull request even when the check is green, and add tests for the code you change.
+    Coverage is about 95% as of 2026-12-23, well above the minimum.
 
-You can run the same pipeline in the devcontainer with `rbs ci`. Expect it to end with the
-coverage failure and exit 1, with `push` blocked: that's the report the check posts.
+You can run the same pipeline in the devcontainer with `rbs ci`.
 
 A second workflow, `ci.yml`, also builds the library and runs the tests.
 
@@ -125,15 +124,14 @@ Redux uses SPADE **only through the published package**, at the version named in
 `API.csproj`. A change merged here reaches Redux only after both of these:
 
 1. **A release.** Raise `<Version>` in `DiscreteParser.csproj` in a pull request, and merge it. Then
-   push a tag that matches it exactly, such as `v0.1.3`. The tag starts `publish.yml`, which checks
+   push a tag that matches it exactly, such as `v0.2.1`. The tag starts `publish.yml`, which checks
    that the tag and the version agree, runs the tests, packs the library, and publishes the
    package to NuGet. It signs in with NuGet trusted publishing, so no API key is stored in the
    repository.
 2. **An update in Redux.** A pull request in Redux raises SPADE's version in `API.csproj`.
 
-!!! note "Unreleased changes"
+!!! note "Released and unreleased changes"
 
-    As of 2026-11-07, the only published version is 0.1.2, from May 2025. No release tag has
-    been pushed since `publish.yml` arrived, so it has never run. Everything merged since 0.1.2 is
-    in `main` but not in Redux. Bear that in mind when SPADE's documentation describes behaviour
-    Redux doesn't show.
+    As of 2026-12-23, the newest published version is 0.2.0, and Redux uses it. Anything merged after
+    the `v0.2.0` tag is in `main` but not in Redux. Bear that in mind when SPADE's documentation
+    describes behaviour Redux doesn't show.

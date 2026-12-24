@@ -106,8 +106,9 @@ On [redux.isu.edu][redux-site]:
    verifier output reads `True`.
 3. Change one `True` in the certificate to `False` and verify again. It may now read `False`.
 4. Make the instance bigger and compare solvers. A brute-force solver soon runs into the
-   10-second limit, and the error suggests faster solvers. See
-   [`time_limit`](../reference/errors.md#time_limit).
+   30-second limit, or is refused before it starts, and the error suggests faster solvers. See
+   [`time_limit`](../reference/errors.md#time_limit) and
+   [`too_large`](../reference/errors.md#too_large).
 
 ## Further reading
 

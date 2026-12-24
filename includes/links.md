@@ -5,6 +5,7 @@
 [redux-org]: https://github.com/ReduxISU
 [repo-redux]: https://github.com/ReduxISU/Redux
 [repo-gui]: https://github.com/ReduxISU/Redux_GUI
+[repo-frontend]: https://github.com/ReduxISU/Redux_Frontend
 [repo-quantum]: https://github.com/ReduxISU/quantumsolver
 [repo-spade]: https://github.com/ReduxISU/SPADE
 [repo-mcp]: https://github.com/ReduxISU/mcpredux

@@ -4,6 +4,7 @@ sources:
   - Redux_GUI:pages/index.js
   - Redux_GUI:components/pageblocks/**
   - Redux_GUI:components/widgets/**
+  - Redux_GUI:components/share/**
   - Redux_GUI:components/tour/**
 ---
 
@@ -15,7 +16,8 @@ see [Your first session](first-session.md).
 !!! info "Checked against the live site on 2026-11-06 and `Redux_GUI@a056f6c` on 2026-11-07"
 
     Labels are quoted as the site shows them. The live site is updated from the current code from
-    time to time, so it can lag behind. Where they differ, this page notes it.
+    time to time, so it can lag behind. Where they differ, this page notes it. **Share** and the
+    **Reduce** targets were updated from the code of `Redux_GUI@ffd8852` on 2026-12-23.
 
 ## Page layout
 
@@ -24,7 +26,8 @@ see [Your first session](first-session.md).
 | **Tabs** | Top of the page | **Home**, **About Us**, **Browse**, **Help**, **Contribute**. They're hidden on narrow screens. |
 | **Theme button** | Top right | Switches between light and dark mode. |
 | **Getting started** | Near the top left | Starts an 11-step guided tour of the workbench. After you finish it once, it becomes a small button that replays the tour. |
-| **Share button** | Bottom right | Makes a link to the page. See [Share](#share). |
+| **Share button** | Bottom right | Copies a link to the current view. See [Share](#share). |
+| **Import button** | Bottom right, beside Share | Opens a shared link you paste in. See [Share](#share). |
 | **The five rows** | The middle of the page | **Problem**, **Visualize**, **Solve**, **Verify**, and **Reduce**, in that order. |
 
 ## Controls every row has
@@ -43,7 +46,7 @@ see [Your first session](first-session.md).
 | Control | What it does |
 | --- | --- |
 | **Select problem** | The problem to work on. Choosing one loads its example instance. The page starts on **3SAT**. |
-| Filter button | Narrows the problem list by **Complexity Class**, **Problem Type**, and **Decision / Optimization**. The live site doesn't have the last one yet. The number on the button counts the filters in use. **Clear filters** removes them all. |
+| Filter button | Narrows the problem list by **Complexity Class**, **Problem Type**, and **Decision / Optimization**. The number on the button counts the filters in use. **Clear filters** removes them all. |
 | **Problem Instance** | The instance as text. Edit it to try your own. See [Write an instance](instances.md). |
 | Folder button | Loads an instance from a text file. |
 | Download button | Saves the current instance as `query.txt`. |
@@ -84,7 +87,7 @@ If the certificate can't be read, the row says so and shows the expected format.
 
 | Control | What it does |
 | --- | --- |
-| **Select Problem To Reduce To** | The target problem. |
+| **Select Problem To Reduce To** | The target problem. It lists only problems that this one reduces to, directly or through a chain. When there are none, it reads *No reductions from this problem yet.* |
 | **Select Reduction** | How to get there: one reduction, or a chain of them joined with ` - `. |
 | **Reduce** | Runs the reduction again. It also runs by itself as soon as a reduction is chosen. |
 | Download button | Saves the reduced instance as `query.txt`. |
@@ -110,16 +113,26 @@ The ⓘ box describes whatever the row has selected. Depending on what that is, 
 
 ## Share
 
-The share button builds a link that names the current problem, instance, solver, verifier, and
-reduction. If your browser can share directly, it opens your device's share menu. Otherwise it
-copies the link and shows *"Web Share API is not supported in your browser. The share URL has
-been copied to your clipboard."*
+The share button copies a link to the current view: the problem, instance, solver, verifier,
+reduction target, and reduction. If your browser doesn't allow copying, the link is shown so you can
+copy it yourself.
 
-!!! warning "Opening a shared link restores only the problem"
+Opening the link restores that view. Nothing runs until you select **Solve**, **Verify**,
+**Reduce**, or **Show pictures**. To open a link without leaving the page, select **Import a shared
+link** and paste it.
 
-    Today the site reads only the problem from a shared link. The instance and the other choices
-    go back to their defaults. To share a specific instance, send the instance text too, or
-    download it with the Problem row's download button.
+!!! warning "The live site doesn't have this yet"
+
+    As of 2026-12-23, redux.isu.edu still has the older share button, and has no import button.
+    Opening a shared link there restores only the problem. To share a specific instance, send the
+    instance text too, or download it with the Problem row's download button.
+
+!!! note "Very large views can't be shared yet"
+
+    A link can hold about 8,000 characters. For a larger view, the website asks the API to save it
+    and copies a short link instead. The API can't save views yet: that is in review in
+    [Redux pull request #1047](https://github.com/ReduxISU/Redux/pull/1047). Until it is merged and
+    deployed, Share shows **Too big to share as a link**.
 
 You can also link straight to a problem: `https://redux.isu.edu/?problem=CLIQUE` opens the
 workbench on Clique. Use the problem's name as the API spells it, such as `SAT3`, `CLIQUE`, or

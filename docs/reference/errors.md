@@ -4,6 +4,9 @@ sources:
   - Redux:AdditionalControllers/ProblemProvider.cs
   - Redux:Interfaces/ComputeLimits.cs
   - Redux:Interfaces/ComputeJobs.cs
+  - Redux:Interfaces/ComputePrecheck.cs
+  - Redux:Interfaces/RequestBodyLimit.cs
+  - Redux:Interfaces/SolveWorkerPool.cs
   - Redux:Interfaces/SolverUnavailableException.cs
   - Redux:Interfaces/ParseExceptions.cs
   - Redux:appsettings.json
@@ -18,6 +21,10 @@ This page lists every error the [Redux API](api.md) returns on purpose: its HTTP
 
     Each example body below was produced by a running `ghcr.io/reduxisu/redux:408f18b` image.
     Long `expected` strings are shortened with `…`.
+
+    The [Limits](#limits) section and `worker_failed` were updated for `Redux@d5c53c3e` on
+    2026-12-23. The new examples there come from a running copy of it, except `worker_failed`, which is
+    written from the code.
 
 ## The shape of an error
 
@@ -54,9 +61,14 @@ The newer errors, for limits and unavailable services, follow one fuller shape:
 | [`instance_parse_error`](#instance_parse_error) | 400 | The instance isn't written the way the problem expects. |
 | [`certificate_parse_error`](#certificate_parse_error) | 400 | The certificate isn't written the way the problem expects. |
 | [`reduction_input_parse_error`](#reduction_input_parse_error) | 400 | The instance or answer given to a reduction couldn't be read. |
+| [`reduction_too_large`](#reduction_too_large) | 400 | The reduced instance would need numbers too large for the target problem. |
 | [`exact_search_limit_exceeded`](#exact_search_limit_exceeded) | 400 | The instance is too large for an exact solver. |
+| [`request_too_large`](#request_too_large) | 413 | The request body is over the size limit. |
+| [`too_large`](#too_large) | 422 | The solve would take far too long, so it wasn't started. |
 | [`time_limit`](#time_limit) | 422 | The work ran past the time limit and was stopped. |
+| [`memory_limit`](#memory_limit) | 422 | The work needed more memory than its limit and was stopped. |
 | [`server_busy`](#server_busy) | 429 | Too many jobs are running right now. |
+| [`worker_failed`](#worker_failed) | 500 | The process doing the work stopped unexpectedly. |
 | [`solver_unavailable`](#solver_unavailable) | 503 | A quantum solver couldn't reach the quantum service. |
 
 ## A name that doesn't exist
@@ -191,17 +203,81 @@ The instance or answer given to a reduction route couldn't be read. It also name
 
 ### `exact_search_limit_exceeded` {#exact_search_limit_exceeded}
 
-The instance has more variables than an exact search is allowed to try. Today only Weighted
-Max-SAT has this cap, at 20 variables. Use a smaller instance or an approximate solver.
+The instance is larger than an exact search is allowed to try. Use a smaller instance or another
+solver. These searches have a cap:
+
+| Problem | Cap |
+| --- | --- |
+| Weighted Max-SAT and Weighted Max-3SAT, exact solvers | 20 variables |
+| Maximum-Value 0-1 Knapsack, brute force | 20 items |
+| Weighted Maximum Clique, brute force | 20 nodes |
+| Subset Sum, Knapsack, Exact Hitting Set, and Max Cut, brute force | 62 items |
+| Change-Making | a target of 10,000,000 for dynamic programming, or 2,000,000 remembered amounts for memoization |
+| Integer Linear Programming, brute force | a cap on the number of assignments to try |
 
 ```json
 {"error": "exact_search_limit_exceeded", "variableCount": 21, "maxVariables": 20,
  "detail": "Weighted Max-SAT exact search supports at most 20 variables; received 21."}
 ```
 
+Some solvers count combinations instead. Their answer has `searchSpaceSize` and `maxAssignments` in
+place of `variableCount` and `maxVariables`.
+
+### `reduction_too_large` {#reduction_too_large}
+
+**HTTP 400.** The reduction would write numbers larger than the target problem can hold. Today only
+the reduction from Exact Cover to Subset Sum answers this.
+
+```json
+{"error": "reduction_too_large", "reduction": "KarpExactCoverToSubsetSum",
+ "problem": "Subset Sum",
+ "detail": "Karp's encoding writes each set as a 12-digit number in base 13 (|X| = 12, |S| + 1 = 13), so the target would be 1,941,507,093,540, more than Subset Sum's largest number, 2,147,483,647.",
+ "hint": "Try a smaller instance, or a different reduction path."}
+```
+
+### `request_too_large` {#request_too_large}
+
+**HTTP 413.** The request body is over 1 MiB, so it wasn't read.
+
+```json
+{"error": "request_too_large",
+ "message": "The request is too large, so it wasn't read.",
+ "detail": "A request body may hold at most 1,048,576 bytes.",
+ "maxBytes": 1048576, "hint": "Send a smaller instance."}
+```
+
+Whoever runs the server can change the limit with `ComputeLimits:MaxRequestBodyBytes`. Zero or less
+turns it off.
+
+### `too_large` {#too_large}
+
+**HTTP 422.** Before a solve starts, the API works out the solver's declared `timeComplexity` for the
+size of the instance. If the result is more than 100 times the steps that fit in the time limit, the
+solve isn't started. The answer comes back at once.
+
+```json
+{"error": "too_large",
+ "message": "The Clique Brute Force solver would need about 1.1 × 10^23 steps for this instance, but only about 3 × 10^10 fit in the 30-second time limit, so the solve was not started.",
+ "detail": "The solver's declared running time, O(C(|N|, K) * K^2 * (|E| + 1)), comes to about 1.1 × 10^23 steps at |N| = 60, K = 30, |E| = 1,038. …",
+ "limitSeconds": 30, "estimatedSteps": 1.1058921022130192E+23,
+ "stepsInLimit": 30000000000, "refuseAboveSteps": 3000000000000,
+ "timeComplexity": "C(|N|, K) * K^2 * (|E| + 1)",
+ "measures": {"|N|": 60, "K": 30, "|E|": 1038},
+ "solver": "CliqueBruteForce", "problem": "Clique",
+ "options": ["CarraghanPardalos", "ChibaNishizeki"],
+ "hint": "Try a smaller instance, or a faster solver for this problem: CarraghanPardalos, ChibaNishizeki."}
+```
+
+Only `solve` answers this. Some solvers are never refused this way: quantum solvers, solvers tagged
+`Backtracking`, solvers with their own [exact-search cap](#exact_search_limit_exceeded), and solvers
+for problems that don't report their size. The time limit still stops those.
+
+Whoever runs the server can change the check with `ComputeLimits:PrecheckStepsPerSecond` and
+`ComputeLimits:PrecheckMargin`. Zero or less for either turns it off.
+
 ### `time_limit` {#time_limit}
 
-**HTTP 422.** The work ran past the time limit, 10 seconds by default, and was stopped. There is
+**HTTP 422.** The work ran past the time limit, 30 seconds by default, and was stopped. There is
 no answer. The `hint` and `options` suggest faster solvers for the same problem when there are
 any.
 
@@ -218,15 +294,38 @@ any.
 
 Two details:
 
-- When `detail` says *"The server stopped waiting at the time limit"*, the work didn't stop on its
-  own and may keep running on the server for a while. It still counts toward
+- Each job runs in a process of its own. If the work doesn't stop by itself at the limit, the server
+  ends that process, and `detail` says the computation was cancelled. On a server that has
+  `ComputeLimits:IsolateSolves` turned off, `detail` says *"The server stopped waiting at the time
+  limit"* instead. The work may then keep running for a while, and it counts toward
   [`server_busy`](#server_busy) until it finishes.
-- `visualize` is different. A solve stopped by the time limit is still drawn from the steps it
-  recorded, and the last frame says it was stopped. You get `time_limit` from `visualize` only
-  when the drawing itself doesn't stop.
+- `visualize` is different. It stops at 10 seconds, or at the time limit if that is shorter. A
+  solve stopped by the time limit is still drawn from the steps it recorded, and the last frame
+  says it was stopped. You get `time_limit` from `visualize` only when the drawing itself doesn't
+  stop.
 
 Whoever runs the server sets the limit with `ComputeLimits:TimeLimitSeconds`, or the environment
 variable `ComputeLimits__TimeLimitSeconds`. Zero turns the limit off.
+`Visualization:SolveTimeLimitSeconds` sets the limit for `visualize` on its own.
+
+### `memory_limit` {#memory_limit}
+
+**HTTP 422.** The job needed more memory than its limit, 512 MB by default, and was stopped. There is
+no answer. Use a smaller instance, or a solver that needs less memory.
+
+```json
+{"error": "memory_limit",
+ "message": "The solve used more than the 24 MB memory limit, so it was stopped.",
+ "detail": "The solver asked for more memory than the limit allows and was stopped; there is no answer.",
+ "limitMB": 24, "solver": "ChangeMakingMemo", "problem": "Change-Making",
+ "options": ["ChangeMakingDP"],
+ "hint": "Try a smaller instance, or a faster solver for this problem: ChangeMakingDP."}
+```
+
+(This example comes from a server configured with a 24 MB limit.)
+
+Whoever runs the server sets the limit with `ComputeLimits:SolveMemoryMB`. It covers every compute
+route, not only `solve`. Zero or less turns it off.
 
 ### `server_busy` {#server_busy}
 
@@ -246,6 +345,20 @@ it with `ComputeLimits:MaxConcurrentJobs`, or `ComputeLimits__MaxConcurrentJobs`
 turns the cap off.
 
 ## Services
+
+### `worker_failed` {#worker_failed}
+
+**HTTP 500.** The process running the job stopped before it answered, for example because the code
+crashed. The server itself keeps running. Try again. If it keeps happening with the same instance,
+report it on [Redux][repo-redux].
+
+```json
+{"error": "worker_failed",
+ "message": "The solve stopped unexpectedly, so there is no answer.",
+ "detail": "The worker process running the solve stopped before it answered.",
+ "solver": "CliqueBruteForce",
+ "hint": "Try again. If it keeps happening, report the solver and the instance."}
+```
 
 ### `solver_unavailable` {#solver_unavailable}
 
